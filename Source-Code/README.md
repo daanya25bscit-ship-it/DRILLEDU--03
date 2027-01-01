@@ -1,17 +1,38 @@
-# drilledu
+# DrillEdu
 
-A new Flutter project.
+## 1. Application Name
+**DrillEdu** — *Learn the drill. Stay safe.*
 
-## Getting Started
+## 2. Application ID
+`com.drilledu.drilledu` (from `android/app/build.gradle.kts`)
 
-This project is a starting point for a Flutter application.
+## 3. Application Features
+- **Local Sample Login & Offline Session**: Hardcoded demo credentials (`trainee@drilledu.local` / `drill123`) with `shared_preferences` JSON session persistence (no backend or Firebase required).
+- **6 School Safety Drill Topics**: Fire Drill, Earthquake Drill, Lockdown, Evacuation, Medical Emergency, and Severe Weather — each with summary, prevention, readiness steps, actions, examples, key points, and references.
+- **Interactive MCQ Quizzes**: Topic quizzes with 4 options per question, `"Question X of Y"` progress indicator, green/red feedback with explanations, score recording, results summary, Retry, and Back actions.
+- **Quick Reference View**: Compact checklist of immediate action steps and key reminders for fast review during drills.
+- **Bookmarks, Progress & Filtering**: Star bookmarks, `Completed` / `In Progress` / `Not Started` badges, grouped sections (`Continue Learning`, `Not Started`, `Completed`), summary count chips, search, category/status filter chips, pull-to-refresh, and empty states.
+- **Safety-Focused Theme & Polish**: Navy, orange, red, and green Material 3 palette, reusable `AppTextInput`, `AppButton` (44px), and `StatusBadge` components, portrait orientation lock, and no debug banner.
 
-A few resources to get you started if this is your first Flutter project:
+## 4. End Users
+- **Students & Trainees**: Learn step-by-step emergency drill procedures and test readiness through quick quizzes.
+- **Teachers & School Staff**: Review standardized classroom actions and use Quick Reference cards during drills.
+- **School Safety Coordinators**: Support consistent campus-wide emergency preparedness without requiring network access.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## 5. Technical Flow
+```text
+WelcomeScreen
+  ├─ Explore ──► TopicListScreen
+  └─ Login ────► LoginScreen (local sample auth) ──► TopicListScreen
+                                                          │
+                                                          ├─ Search / Filter / Bookmark
+                                                          ├─ Logout ──► WelcomeScreen
+                                                          ▼
+                                                  TopicDetailScreen
+                                                    ├─ Test Knowledge ──► QuizScreen (results, Retry/Back)
+                                                    └─ Quick Reference ──► QuickReferenceScreen
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **State Management**: `AppState` (`ChangeNotifier`) manages bookmarks, best scores, user session, and topic status helpers (`progress_utils.dart`).
+- **Local Persistence**: `LocalStorageService` reads and writes JSON payloads to `shared_preferences` with graceful error handling.
+- **Quality & Testing**: Verified with `flutter analyze`, `dart format lib test`, and unit tests in `test/progress_utils_test.dart`.
