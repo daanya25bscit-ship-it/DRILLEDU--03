@@ -4,6 +4,7 @@ import '../data/sample_drill_topics.dart';
 import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../utils/progress_utils.dart';
 import '../widgets/status_badge.dart';
 
 class TopicListScreen extends StatefulWidget {
@@ -67,12 +68,116 @@ class _TopicListScreenState extends State<TopicListScreen> {
     super.dispose();
   }
 
+  Widget _buildTopicCard(DrillTopic topic) {
+    final isBookmarked = widget.appState.isBookmarked(topic.id);
+    final status = widget.appState.getStatusForTopic(topic.id);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => widget.onTopicSelected(topic),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: AppTheme.statusInfoBg,
+                    child: Icon(
+                      _iconForTopic(topic.iconName),
+                      color: AppTheme.safetyNavy,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          topic.title,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          '${topic.category} • ${topic.estimatedMinutes} min',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      isBookmarked ? Icons.star : Icons.star_border,
+                      color: isBookmarked
+                          ? AppTheme.safetyOrange
+                          : AppTheme.textSecondary,
+                    ),
+                    onPressed: () => widget.appState.toggleBookmark(topic.id),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                topic.summary,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 10),
+              StatusBadge.fromTopicStatus(status),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildSection(String title, List<DrillTopic> items) {
+    if (items.isEmpty) return const [];
+    return [
+      Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 8),
+        child: Text(
+          '$title (${items.length})',
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: AppTheme.safetyNavy,
+          ),
+        ),
+      ),
+      ...items.map(_buildTopicCard),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: widget.appState,
       builder: (context, _) {
         final topics = _filteredTopics;
+        final inProgress = topics
+            .where((t) => widget.appState.getStatusForTopic(t.id) == TopicStatus.inProgress)
+            .toList();
+        final notStarted = topics
+            .where((t) => widget.appState.getStatusForTopic(t.id) == TopicStatus.notStarted)
+            .toList();
+        final completed = topics
+            .where((t) => widget.appState.getStatusForTopic(t.id) == TopicStatus.completed)
+            .toList();
+
         return Scaffold(
           appBar: AppBar(
             title: const Text('Safety Drills'),
@@ -135,86 +240,13 @@ class _TopicListScreenState extends State<TopicListScreen> {
                           style: TextStyle(color: AppTheme.textSecondary),
                         ),
                       )
-                    : ListView.builder(
+                    : ListView(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                        itemCount: topics.length,
-                        itemBuilder: (context, index) {
-                          final topic = topics[index];
-                          final isBookmarked = widget.appState.isBookmarked(topic.id);
-                          final status = widget.appState.getStatusForTopic(topic.id);
-
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(12),
-                              onTap: () => widget.onTopicSelected(topic),
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        CircleAvatar(
-                                          backgroundColor: AppTheme.statusInfoBg,
-                                          child: Icon(
-                                            _iconForTopic(topic.iconName),
-                                            color: AppTheme.safetyNavy,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                topic.title,
-                                                style: const TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: AppTheme.textPrimary,
-                                                ),
-                                              ),
-                                              Text(
-                                                '${topic.category} • ${topic.estimatedMinutes} min',
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  color: AppTheme.textSecondary,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        IconButton(
-                                          icon: Icon(
-                                            isBookmarked ? Icons.star : Icons.star_border,
-                                            color: isBookmarked
-                                                ? AppTheme.safetyOrange
-                                                : AppTheme.textSecondary,
-                                          ),
-                                          onPressed: () =>
-                                              widget.appState.toggleBookmark(topic.id),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      topic.summary,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: AppTheme.textSecondary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    StatusBadge.fromTopicStatus(status),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                        children: [
+                          ..._buildSection('Continue Learning', inProgress),
+                          ..._buildSection('Not Started', notStarted),
+                          ..._buildSection('Completed', completed),
+                        ],
                       ),
               ),
             ],
