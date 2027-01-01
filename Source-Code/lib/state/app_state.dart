@@ -1,51 +1,46 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_profile.dart';
 import '../services/local_auth_service.dart';
+import '../services/local_storage_service.dart';
 import '../utils/progress_utils.dart';
 
 class AppState extends ChangeNotifier {
-  static const String _bookmarksKey = 'drilledu_bookmarks';
-  static const String _bestScoresKey = 'drilledu_best_scores';
-
   final LocalAuthService _authService;
+  final LocalStorageService _storageService;
 
   final Set<String> _bookmarks = {};
   final Map<String, int> _bestScores = {};
+  bool _isLoggedIn = false;
+  UserProfile? _currentUser;
   bool _isInitialized = false;
 
-  AppState({LocalAuthService? authService})
-      : _authService = authService ?? LocalAuthService();
+  AppState({
+    LocalAuthService? authService,
+    LocalStorageService? storageService,
+  })  : _authService = authService ?? LocalAuthService(),
+        _storageService = storageService ?? LocalStorageService();
 
   bool get isInitialized => _isInitialized;
-  bool get isLoggedIn => _authService.isLoggedIn;
-  UserProfile? get currentUser => _authService.currentUser;
+  bool get isLoggedIn => _isLoggedIn;
+  UserProfile? get currentUser => _currentUser;
   Set<String> get bookmarks => Set.unmodifiable(_bookmarks);
   Map<String, int> get bestScores => Map.unmodifiable(_bestScores);
 
   Future<void> initialize() async {
-    await _authService.loadSession();
-    final prefs = await SharedPreferences.getInstance();
-
-    final savedBookmarks = prefs.getStringList(_bookmarksKey) ?? const [];
+    final savedBookmarks = await _storageService.loadBookmarks();
     _bookmarks
       ..clear()
       ..addAll(savedBookmarks);
 
-    final rawScores = prefs.getString(_bestScoresKey);
-    if (rawScores != null && rawScores.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(rawScores) as Map<String, dynamic>;
-        _bestScores
-          ..clear()
-          ..addAll(decoded.map((k, v) => MapEntry(k, v as int? ?? 0)));
-      } catch (_) {
-        _bestScores.clear();
-      }
-    }
+    final savedScores = await _storageService.loadBestScores();
+    _bestScores
+      ..clear()
+      ..addAll(savedScores);
+
+    final session = await _storageService.loadSession();
+    _isLoggedIn = session.isLoggedIn;
+    _currentUser = session.user;
 
     _isInitialized = true;
     notifyListeners();
@@ -53,19 +48,28 @@ class AppState extends ChangeNotifier {
 
   Future<bool> login(String email, String password) async {
     final success = await _authService.login(email, password);
-    if (success) {
-      notifyListeners();
-    }
-    return success;
+    if (!success) return false;
+
+    _isLoggedIn = true;
+    _currentUser = _authService.currentUser ??
+        LocalAuthService.sampleProfile.copyWith(lastActiveAt: DateTime.now());
+    await _storageService.saveSession(
+      isLoggedIn: _isLoggedIn,
+      user: _currentUser,
+    );
+    notifyListeners();
+    return true;
   }
 
   Future<void> loginAsSampleUser() async {
-    await _authService.loginAsSampleUser();
-    notifyListeners();
+    await login(LocalAuthService.sampleEmail, LocalAuthService.samplePassword);
   }
 
   Future<void> logout() async {
     await _authService.logout();
+    _isLoggedIn = false;
+    _currentUser = null;
+    await _storageService.clearSession();
     notifyListeners();
   }
 
@@ -79,8 +83,7 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_bookmarksKey, _bookmarks.toList());
+    await _storageService.saveBookmarks(_bookmarks);
   }
 
   int? getBestScore(String topicId) => _bestScores[topicId];
@@ -100,22 +103,23 @@ class AppState extends ChangeNotifier {
       _bestScores[topicId] = percent;
     }
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_bestScoresKey, jsonEncode(_bestScores));
+    await _storageService.saveBestScores(_bestScores);
 
-    final user = _authService.currentUser;
+    final user = _currentUser;
     if (user != null) {
       final updatedScores = Map<String, int>.from(user.topicScores)
         ..addAll(_bestScores);
       final completedCount = updatedScores.values.where((s) => isCompleted(s)).length;
       final totalScore = updatedScores.values.fold<int>(0, (sum, s) => sum + s);
-      await _authService.saveProfile(
-        user.copyWith(
-          completedDrills: completedCount,
-          totalScore: totalScore,
-          lastActiveAt: DateTime.now(),
-          topicScores: updatedScores,
-        ),
+      _currentUser = user.copyWith(
+        completedDrills: completedCount,
+        totalScore: totalScore,
+        lastActiveAt: DateTime.now(),
+        topicScores: updatedScores,
+      );
+      await _storageService.saveSession(
+        isLoggedIn: _isLoggedIn,
+        user: _currentUser,
       );
     }
 
