@@ -10,11 +10,10 @@ class LocalStorageService {
   static const String _sessionKey = 'drilledu_session_json';
 
   Future<Set<String>> loadBookmarks() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_bookmarksKey);
-    if (raw == null || raw.isEmpty) return {};
-
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_bookmarksKey);
+      if (raw == null || raw.isEmpty) return {};
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded.map((e) => e.toString()).toSet();
     } catch (_) {
@@ -23,16 +22,19 @@ class LocalStorageService {
   }
 
   Future<void> saveBookmarks(Set<String> bookmarks) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_bookmarksKey, jsonEncode(bookmarks.toList()));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_bookmarksKey, jsonEncode(bookmarks.toList()));
+    } catch (_) {
+      // Ignore storage write errors to keep UI responsive offline.
+    }
   }
 
   Future<Map<String, int>> loadBestScores() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_bestScoresKey);
-    if (raw == null || raw.isEmpty) return {};
-
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_bestScoresKey);
+      if (raw == null || raw.isEmpty) return {};
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       return decoded.map((key, value) => MapEntry(key, (value as num).toInt()));
     } catch (_) {
@@ -41,18 +43,21 @@ class LocalStorageService {
   }
 
   Future<void> saveBestScores(Map<String, int> scores) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_bestScoresKey, jsonEncode(scores));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_bestScoresKey, jsonEncode(scores));
+    } catch (_) {
+      // Ignore storage write errors to keep UI responsive offline.
+    }
   }
 
   Future<({bool isLoggedIn, UserProfile? user})> loadSession() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_sessionKey);
-    if (raw == null || raw.isEmpty) {
-      return (isLoggedIn: false, user: null);
-    }
-
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_sessionKey);
+      if (raw == null || raw.isEmpty) {
+        return (isLoggedIn: false, user: null);
+      }
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       final isLoggedIn = decoded['isLoggedIn'] as bool? ?? false;
       final userJson = decoded['user'] as Map<String, dynamic>?;
@@ -67,16 +72,24 @@ class LocalStorageService {
     required bool isLoggedIn,
     required UserProfile? user,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final payload = {
-      'isLoggedIn': isLoggedIn,
-      'user': user?.toJson(),
-    };
-    await prefs.setString(_sessionKey, jsonEncode(payload));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final payload = {
+        'isLoggedIn': isLoggedIn,
+        'user': user?.toJson(),
+      };
+      await prefs.setString(_sessionKey, jsonEncode(payload));
+    } catch (_) {
+      // Ignore storage write errors to keep UI responsive offline.
+    }
   }
 
   Future<void> clearSession() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_sessionKey);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_sessionKey);
+    } catch (_) {
+      // Ignore storage write errors to keep UI responsive offline.
+    }
   }
 }

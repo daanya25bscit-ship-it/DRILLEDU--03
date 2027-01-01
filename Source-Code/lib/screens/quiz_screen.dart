@@ -29,6 +29,7 @@ class _QuizScreenState extends State<QuizScreen> {
   bool _answered = false;
   int _correctCount = 0;
   bool _finished = false;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -50,6 +51,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Future<void> _nextQuestion() async {
+    if (_isSubmitting) return;
     if (_currentIndex + 1 < _questions.length) {
       setState(() {
         _currentIndex++;
@@ -57,6 +59,7 @@ class _QuizScreenState extends State<QuizScreen> {
         _answered = false;
       });
     } else {
+      setState(() => _isSubmitting = true);
       await widget.appState.recordQuizScore(
         widget.topic.id,
         _correctCount,
@@ -64,6 +67,7 @@ class _QuizScreenState extends State<QuizScreen> {
       );
       if (!mounted) return;
       setState(() {
+        _isSubmitting = false;
         _finished = true;
       });
     }
@@ -76,6 +80,7 @@ class _QuizScreenState extends State<QuizScreen> {
       _answered = false;
       _correctCount = 0;
       _finished = false;
+      _isSubmitting = false;
     });
   }
 
@@ -253,8 +258,9 @@ class _QuizScreenState extends State<QuizScreen> {
                       ? 'Next Question'
                       : 'Finish Quiz')
                   : 'Submit Answer',
+              isLoading: _isSubmitting,
               onPressed: _answered
-                  ? _nextQuestion
+                  ? (_isSubmitting ? null : _nextQuestion)
                   : (_selectedOption != null ? _submitAnswer : null),
             ),
           ],
