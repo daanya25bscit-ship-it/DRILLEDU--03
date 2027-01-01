@@ -69,6 +69,16 @@ class _QuizScreenState extends State<QuizScreen> {
     }
   }
 
+  void _retryQuiz() {
+    setState(() {
+      _currentIndex = 0;
+      _selectedOption = null;
+      _answered = false;
+      _correctCount = 0;
+      _finished = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_questions.isEmpty) {
@@ -140,7 +150,14 @@ class _QuizScreenState extends State<QuizScreen> {
               ),
               const SizedBox(height: 24),
               AppButton(
+                label: 'Retry',
+                icon: Icons.refresh,
+                onPressed: _retryQuiz,
+              ),
+              const SizedBox(height: 12),
+              AppButton(
                 label: 'Back to Topic',
+                variant: AppButtonVariant.secondary,
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],
@@ -152,7 +169,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final question = _questions[_currentIndex];
     return Scaffold(
       appBar: AppBar(
-        title: Text('Question ${_currentIndex + 1}/${_questions.length}'),
+        title: Text('Question ${_currentIndex + 1} of ${_questions.length}'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
