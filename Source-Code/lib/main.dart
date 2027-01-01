@@ -1,121 +1,160 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/drill_topic.dart';
+import 'screens/login_screen.dart';
+import 'screens/quick_reference_screen.dart';
+import 'screens/quiz_screen.dart';
+import 'screens/topic_detail_screen.dart';
+import 'screens/topic_list_screen.dart';
+import 'screens/welcome_screen.dart';
+import 'state/app_state.dart';
+import 'theme/app_theme.dart';
+
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const DrillEduApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class DrillEduApp extends StatefulWidget {
+  const DrillEduApp({super.key});
 
-  // This widget is the root of your application.
+  @override
+  State<DrillEduApp> createState() => _DrillEduAppState();
+}
+
+class _DrillEduAppState extends State<DrillEduApp> {
+  final AppState _appState = AppState();
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _appState.initialize();
+  }
+
+  void _openTopicList({bool replaceAll = false}) {
+    final route = MaterialPageRoute<void>(
+      builder: (context) => Stack(
+        children: [
+          TopicListScreen(
+            appState: _appState,
+            onTopicSelected: (topic) => _openTopicDetail(context, topic),
+          ),
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 4,
+            right: 4,
+            child: IconButton(
+              tooltip: 'Logout',
+              icon: const Icon(Icons.logout, color: Colors.white),
+              onPressed: _handleLogout,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final nav = _navigatorKey.currentState;
+    if (nav == null) return;
+    if (replaceAll) {
+      nav.pushAndRemoveUntil(route, (_) => false);
+    } else {
+      nav.push(route);
+    }
+  }
+
+  void _openLogin() {
+    _navigatorKey.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) => LoginScreen(
+          appState: _appState,
+          onLoginSuccess: () => _openTopicList(replaceAll: true),
+        ),
+      ),
+    );
+  }
+
+  void _openTopicDetail(BuildContext context, DrillTopic topic) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (detailContext) => TopicDetailScreen(
+          topic: topic,
+          appState: _appState,
+          onStartQuiz: () {
+            Navigator.of(detailContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => QuizScreen(
+                  topic: topic,
+                  appState: _appState,
+                ),
+              ),
+            );
+          },
+          onOpenQuickRef: () {
+            Navigator.of(detailContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => QuickReferenceScreen(topic: topic),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleLogout() async {
+    await _appState.logout();
+    _navigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (_) => WelcomeScreen(
+          onLogin: _openLogin,
+          onExplore: _openTopicList,
+        ),
+      ),
+      (_) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
+      title: 'DrillEdu',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      navigatorKey: _navigatorKey,
+      home: AnimatedBuilder(
+        animation: _appState,
+        builder: (context, _) {
+          if (!_appState.isInitialized) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+          if (_appState.isLoggedIn) {
+            return Stack(
+              children: [
+                TopicListScreen(
+                  appState: _appState,
+                  onTopicSelected: (topic) => _openTopicDetail(context, topic),
+                ),
+                Positioned(
+                  top: MediaQuery.of(context).padding.top + 4,
+                  right: 4,
+                  child: IconButton(
+                    tooltip: 'Logout',
+                    icon: const Icon(Icons.logout, color: Colors.white),
+                    onPressed: _handleLogout,
+                  ),
+                ),
+              ],
+            );
+          }
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+          return WelcomeScreen(
+            onLogin: _openLogin,
+            onExplore: _openTopicList,
+          );
+        },
       ),
     );
   }
