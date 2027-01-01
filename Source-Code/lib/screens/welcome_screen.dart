@@ -40,11 +40,7 @@ class WelcomeScreen extends StatelessWidget {
                 child: const Stack(
                   alignment: Alignment.center,
                   children: [
-                    Icon(
-                      Icons.shield_outlined,
-                      size: 60,
-                      color: Colors.white,
-                    ),
+                    Icon(Icons.shield_outlined, size: 60, color: Colors.white),
                     Icon(
                       Icons.school,
                       size: 26,
@@ -74,11 +70,7 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              AppButton(
-                label: 'Login',
-                icon: Icons.login,
-                onPressed: onLogin,
-              ),
+              AppButton(label: 'Login', icon: Icons.login, onPressed: onLogin),
               const SizedBox(height: 12),
               AppButton(
                 label: 'Explore',

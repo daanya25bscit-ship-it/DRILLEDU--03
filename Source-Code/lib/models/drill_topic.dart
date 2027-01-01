@@ -31,7 +31,9 @@ class DrillTopic {
 
   factory DrillTopic.fromJson(Map<String, dynamic> json) {
     List<String> stringList(String key) =>
-        (json[key] as List<dynamic>? ?? const []).map((e) => e as String).toList();
+        (json[key] as List<dynamic>? ?? const [])
+            .map((e) => e as String)
+            .toList();
 
     return DrillTopic(
       id: json['id'] as String,
@@ -51,18 +53,18 @@ class DrillTopic {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'category': category,
-        'summary': summary,
-        'iconName': iconName,
-        'estimatedMinutes': estimatedMinutes,
-        'riskLevel': riskLevel,
-        'prevention': prevention,
-        'readinessSteps': readinessSteps,
-        'actions': actions,
-        'examples': examples,
-        'keyPoints': keyPoints,
-        'refs': refs,
-      };
+    'id': id,
+    'title': title,
+    'category': category,
+    'summary': summary,
+    'iconName': iconName,
+    'estimatedMinutes': estimatedMinutes,
+    'riskLevel': riskLevel,
+    'prevention': prevention,
+    'readinessSteps': readinessSteps,
+    'actions': actions,
+    'examples': examples,
+    'keyPoints': keyPoints,
+    'refs': refs,
+  };
 }

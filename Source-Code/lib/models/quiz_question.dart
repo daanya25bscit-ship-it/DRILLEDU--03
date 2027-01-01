@@ -29,11 +29,11 @@ class QuizQuestion {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'topicId': topicId,
-        'question': question,
-        'options': options,
-        'correctOptionIndex': correctOptionIndex,
-        'explanation': explanation,
-      };
+    'id': id,
+    'topicId': topicId,
+    'question': question,
+    'options': options,
+    'correctOptionIndex': correctOptionIndex,
+    'explanation': explanation,
+  };
 }

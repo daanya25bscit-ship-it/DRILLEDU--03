@@ -96,10 +96,11 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: statusInfoBg,
-        labelStyle: const TextStyle(color: textPrimary, fontWeight: FontWeight.w500),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+        labelStyle: const TextStyle(
+          color: textPrimary,
+          fontWeight: FontWeight.w500,
         ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
   }

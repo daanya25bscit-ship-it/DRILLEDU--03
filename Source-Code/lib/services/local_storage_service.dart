@@ -74,10 +74,7 @@ class LocalStorageService {
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final payload = {
-        'isLoggedIn': isLoggedIn,
-        'user': user?.toJson(),
-      };
+      final payload = {'isLoggedIn': isLoggedIn, 'user': user?.toJson()};
       await prefs.setString(_sessionKey, jsonEncode(payload));
     } catch (_) {
       // Ignore storage write errors to keep UI responsive offline.

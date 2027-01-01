@@ -1,8 +1,4 @@
-enum TopicStatus {
-  notStarted,
-  inProgress,
-  completed,
-}
+enum TopicStatus { notStarted, inProgress, completed }
 
 /// Returns the quiz percentage (0-100). Returns 0 if [total] <= 0.
 double getQuizPercentage(int correct, int total) {

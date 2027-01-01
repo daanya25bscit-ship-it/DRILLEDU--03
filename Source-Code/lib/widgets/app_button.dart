@@ -2,11 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-enum AppButtonVariant {
-  primary,
-  secondary,
-  danger,
-}
+enum AppButtonVariant { primary, secondary, danger }
 
 class AppButton extends StatelessWidget {
   final String label;

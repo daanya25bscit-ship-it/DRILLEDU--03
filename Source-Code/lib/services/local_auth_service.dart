@@ -20,10 +20,7 @@ class LocalAuthService {
     totalScore: 180,
     streakDays: 3,
     lastActiveAt: DateTime(2027, 1, 1),
-    topicScores: const {
-      'fire_safety': 90,
-      'earthquake_response': 90,
-    },
+    topicScores: const {'fire_safety': 90, 'earthquake_response': 90},
   );
 
   bool _isLoggedIn = false;
@@ -61,7 +58,8 @@ class LocalAuthService {
     }
 
     final prefs = await SharedPreferences.getInstance();
-    final user = _currentUser ?? sampleProfile.copyWith(lastActiveAt: DateTime.now());
+    final user =
+        _currentUser ?? sampleProfile.copyWith(lastActiveAt: DateTime.now());
     _isLoggedIn = true;
     _currentUser = user;
 

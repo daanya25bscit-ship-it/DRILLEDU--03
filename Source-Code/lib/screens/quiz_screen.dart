@@ -12,11 +12,7 @@ class QuizScreen extends StatefulWidget {
   final DrillTopic topic;
   final AppState appState;
 
-  const QuizScreen({
-    super.key,
-    required this.topic,
-    required this.appState,
-  });
+  const QuizScreen({super.key, required this.topic, required this.appState});
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -255,8 +251,8 @@ class _QuizScreenState extends State<QuizScreen> {
             AppButton(
               label: _answered
                   ? (_currentIndex + 1 < _questions.length
-                      ? 'Next Question'
-                      : 'Finish Quiz')
+                        ? 'Next Question'
+                        : 'Finish Quiz')
                   : 'Submit Answer',
               isLoading: _isSubmitting,
               onPressed: _answered

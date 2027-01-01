@@ -26,7 +26,8 @@ class _TopicListScreenState extends State<TopicListScreen> {
   String _selectedCategory = 'All';
 
   List<String> get _categories {
-    final cats = sampleDrillTopics.map((t) => t.category).toSet().toList()..sort();
+    final cats = sampleDrillTopics.map((t) => t.category).toSet().toList()
+      ..sort();
     return ['All', 'Bookmarked', 'Completed', ...cats];
   }
 
@@ -39,7 +40,8 @@ class _TopicListScreenState extends State<TopicListScreen> {
         'Completed' => widget.appState.isTopicCompleted(topic.id),
         _ => topic.category == _selectedCategory,
       };
-      final matchesQuery = query.isEmpty ||
+      final matchesQuery =
+          query.isEmpty ||
           topic.title.toLowerCase().contains(query) ||
           topic.summary.toLowerCase().contains(query) ||
           topic.category.toLowerCase().contains(query);
@@ -58,7 +60,12 @@ class _TopicListScreenState extends State<TopicListScreen> {
     });
   }
 
-  Widget _buildSummaryChip(String label, int count, Color color, Color bgColor) {
+  Widget _buildSummaryChip(
+    String label,
+    int count,
+    Color color,
+    Color bgColor,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -204,29 +211,43 @@ class _TopicListScreenState extends State<TopicListScreen> {
       builder: (context, _) {
         final topics = _filteredTopics;
         final inProgress = topics
-            .where((t) => widget.appState.getStatusForTopic(t.id) == TopicStatus.inProgress)
+            .where(
+              (t) =>
+                  widget.appState.getStatusForTopic(t.id) ==
+                  TopicStatus.inProgress,
+            )
             .toList();
         final notStarted = topics
-            .where((t) => widget.appState.getStatusForTopic(t.id) == TopicStatus.notStarted)
+            .where(
+              (t) =>
+                  widget.appState.getStatusForTopic(t.id) ==
+                  TopicStatus.notStarted,
+            )
             .toList();
         final completed = topics
-            .where((t) => widget.appState.getStatusForTopic(t.id) == TopicStatus.completed)
+            .where(
+              (t) =>
+                  widget.appState.getStatusForTopic(t.id) ==
+                  TopicStatus.completed,
+            )
             .toList();
 
         final allCompleted = sampleDrillTopics
             .where((t) => widget.appState.isTopicCompleted(t.id))
             .length;
         final allInProgress = sampleDrillTopics
-            .where((t) => widget.appState.getStatusForTopic(t.id) == TopicStatus.inProgress)
+            .where(
+              (t) =>
+                  widget.appState.getStatusForTopic(t.id) ==
+                  TopicStatus.inProgress,
+            )
             .length;
         final allBookmarked = sampleDrillTopics
             .where((t) => widget.appState.isBookmarked(t.id))
             .length;
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Safety Drills'),
-          ),
+          appBar: AppBar(title: const Text('Safety Drills')),
           body: Column(
             children: [
               Padding(
@@ -348,7 +369,9 @@ class _TopicListScreenState extends State<TopicListScreen> {
                             ],
                           )
                         : ListView(
-                            key: ValueKey('list_${_selectedCategory}_${_searchController.text}'),
+                            key: ValueKey(
+                              'list_${_selectedCategory}_${_searchController.text}',
+                            ),
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                             children: [

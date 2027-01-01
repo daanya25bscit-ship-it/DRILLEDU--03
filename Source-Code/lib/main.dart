@@ -13,9 +13,7 @@ import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-  ]);
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const DrillEduApp());
 }
 
@@ -86,10 +84,7 @@ class _DrillEduAppState extends State<DrillEduApp> {
           onStartQuiz: () {
             Navigator.of(detailContext).push(
               MaterialPageRoute<void>(
-                builder: (_) => QuizScreen(
-                  topic: topic,
-                  appState: _appState,
-                ),
+                builder: (_) => QuizScreen(topic: topic, appState: _appState),
               ),
             );
           },
@@ -109,10 +104,8 @@ class _DrillEduAppState extends State<DrillEduApp> {
     await _appState.logout();
     _navigatorKey.currentState?.pushAndRemoveUntil(
       MaterialPageRoute<void>(
-        builder: (_) => WelcomeScreen(
-          onLogin: _openLogin,
-          onExplore: _openTopicList,
-        ),
+        builder: (_) =>
+            WelcomeScreen(onLogin: _openLogin, onExplore: _openTopicList),
       ),
       (_) => false,
     );
@@ -154,10 +147,7 @@ class _DrillEduAppState extends State<DrillEduApp> {
             );
           }
 
-          return WelcomeScreen(
-            onLogin: _openLogin,
-            onExplore: _openTopicList,
-          );
+          return WelcomeScreen(onLogin: _openLogin, onExplore: _openTopicList);
         },
       ),
     );

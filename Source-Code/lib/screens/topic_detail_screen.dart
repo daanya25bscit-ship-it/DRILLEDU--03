@@ -94,7 +94,9 @@ class TopicDetailScreen extends StatelessWidget {
                 tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark topic',
                 icon: Icon(
                   isBookmarked ? Icons.star : Icons.star_border,
-                  color: isBookmarked ? AppTheme.safetyOrangeLight : Colors.white,
+                  color: isBookmarked
+                      ? AppTheme.safetyOrangeLight
+                      : Colors.white,
                 ),
                 onPressed: () => appState.toggleBookmark(topic.id),
               ),
@@ -148,16 +150,8 @@ class TopicDetailScreen extends StatelessWidget {
                 Icons.lightbulb_outline,
                 topic.examples,
               ),
-              _buildSection(
-                'Key Points',
-                Icons.priority_high,
-                topic.keyPoints,
-              ),
-              _buildSection(
-                'References',
-                Icons.menu_book_outlined,
-                topic.refs,
-              ),
+              _buildSection('Key Points', Icons.priority_high, topic.keyPoints),
+              _buildSection('References', Icons.menu_book_outlined, topic.refs),
               const SizedBox(height: 8),
               AppButton(
                 label: 'Test Knowledge',

@@ -5,8 +5,7 @@ const List<DrillTopic> sampleDrillTopics = [
     id: 'fire_drill',
     title: 'Fire Drill',
     category: 'Fire Safety',
-    summary:
-        'Structured evacuation procedure to safely exit the school building during a fire alarm or smoke event.',
+    summary: 'Structured evacuation procedure to safely exit the school building during a fire alarm or smoke event.',
     iconName: 'local_fire_department',
     estimatedMinutes: 8,
     riskLevel: 'high',
@@ -35,17 +34,13 @@ const List<DrillTopic> sampleDrillTopics = [
       'Do not re-enter the building until the all-clear signal is given.',
       'Move calmly and quickly without running or pushing.',
     ],
-    refs: [
-      'NFPA School Fire Drill Guidelines',
-      'FEMA Ready.gov — Fire Safety',
-    ],
+    refs: ['NFPA School Fire Drill Guidelines', 'FEMA Ready.gov — Fire Safety'],
   ),
   DrillTopic(
     id: 'earthquake_drill',
     title: 'Earthquake Drill',
     category: 'Natural Hazard',
-    summary:
-        'Drop, Cover, and Hold On response to protect students and staff from falling objects and ground shaking.',
+    summary: 'Drop, Cover, and Hold On response to protect students and staff from falling objects and ground shaking.',
     iconName: 'waves',
     estimatedMinutes: 7,
     riskLevel: 'high',
@@ -83,8 +78,7 @@ const List<DrillTopic> sampleDrillTopics = [
     id: 'lockdown',
     title: 'Lockdown',
     category: 'Security',
-    summary:
-        'Protective procedure to secure classrooms and keep occupants out of sight during an internal security threat.',
+    summary: 'Protective procedure to secure classrooms and keep occupants out of sight during an internal security threat.',
     iconName: 'lock',
     estimatedMinutes: 10,
     riskLevel: 'high',
@@ -122,8 +116,7 @@ const List<DrillTopic> sampleDrillTopics = [
     id: 'evacuation',
     title: 'Evacuation',
     category: 'Emergency Movement',
-    summary:
-        'Orderly movement of all students and staff out of the campus to a safe primary or off-site rally point.',
+    summary: 'Orderly movement of all students and staff out of the campus to a safe primary or off-site rally point.',
     iconName: 'exit_to_app',
     estimatedMinutes: 8,
     riskLevel: 'medium',
@@ -161,8 +154,7 @@ const List<DrillTopic> sampleDrillTopics = [
     id: 'medical_emergency',
     title: 'Medical Emergency',
     category: 'Health & First Aid',
-    summary:
-        'Rapid recognition, alerting, and scene safety steps for sudden illness, injury, or cardiac events at school.',
+    summary: 'Rapid recognition, alerting, and scene safety steps for sudden illness, injury, or cardiac events at school.',
     iconName: 'medical_services',
     estimatedMinutes: 6,
     riskLevel: 'medium',
@@ -200,8 +192,7 @@ const List<DrillTopic> sampleDrillTopics = [
     id: 'severe_weather',
     title: 'Severe Weather',
     category: 'Weather Safety',
-    summary:
-        'Shelter-in-place procedure for tornadoes, severe thunderstorms, high winds, or extreme lightning threats.',
+    summary: 'Shelter-in-place procedure for tornadoes, severe thunderstorms, high winds, or extreme lightning threats.',
     iconName: 'thunderstorm',
     estimatedMinutes: 7,
     riskLevel: 'medium',

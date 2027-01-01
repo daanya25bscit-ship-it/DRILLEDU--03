@@ -15,11 +15,9 @@ class AppState extends ChangeNotifier {
   UserProfile? _currentUser;
   bool _isInitialized = false;
 
-  AppState({
-    LocalAuthService? authService,
-    LocalStorageService? storageService,
-  })  : _authService = authService ?? LocalAuthService(),
-        _storageService = storageService ?? LocalStorageService();
+  AppState({LocalAuthService? authService, LocalStorageService? storageService})
+    : _authService = authService ?? LocalAuthService(),
+      _storageService = storageService ?? LocalStorageService();
 
   bool get isInitialized => _isInitialized;
   bool get isLoggedIn => _isLoggedIn;
@@ -51,7 +49,8 @@ class AppState extends ChangeNotifier {
     if (!success) return false;
 
     _isLoggedIn = true;
-    _currentUser = _authService.currentUser ??
+    _currentUser =
+        _authService.currentUser ??
         LocalAuthService.sampleProfile.copyWith(lastActiveAt: DateTime.now());
     await _storageService.saveSession(
       isLoggedIn: _isLoggedIn,
@@ -109,7 +108,9 @@ class AppState extends ChangeNotifier {
     if (user != null) {
       final updatedScores = Map<String, int>.from(user.topicScores)
         ..addAll(_bestScores);
-      final completedCount = updatedScores.values.where((s) => isCompleted(s)).length;
+      final completedCount = updatedScores.values
+          .where((s) => isCompleted(s))
+          .length;
       final totalScore = updatedScores.values.fold<int>(0, (sum, s) => sum + s);
       _currentUser = user.copyWith(
         completedDrills: completedCount,

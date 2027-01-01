@@ -13,8 +13,7 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'Use the elevator to exit faster',
     ],
     correctOptionIndex: 1,
-    explanation:
-        'Evacuating immediately without stopping for belongings saves critical time and keeps exits moving smoothly.',
+    explanation: 'Evacuating immediately without stopping for belongings saves critical time and keeps exits moving smoothly.',
   ),
   QuizQuestion(
     id: 'fire_q2',
@@ -27,8 +26,7 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'Return to the classroom and lock the door',
     ],
     correctOptionIndex: 1,
-    explanation:
-        'Smoke and toxic gases rise, so staying low reduces inhalation and improves visibility.',
+    explanation: 'Smoke and toxic gases rise, so staying low reduces inhalation and improves visibility.',
   ),
   QuizQuestion(
     id: 'fire_q3',
@@ -41,8 +39,7 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'Stairwells are wider than elevators',
     ],
     correctOptionIndex: 1,
-    explanation:
-        'Fire can disrupt electrical systems and turn elevator shafts into smoke chimneys, trapping occupants.',
+    explanation: 'Fire can disrupt electrical systems and turn elevator shafts into smoke chimneys, trapping occupants.',
   ),
   QuizQuestion(
     id: 'fire_q4',
@@ -55,8 +52,7 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'Whenever you do not see smoke from outside',
     ],
     correctOptionIndex: 2,
-    explanation:
-        'Only emergency responders or authorized school administrators can confirm the building is safe to re-enter.',
+    explanation: 'Only emergency responders or authorized school administrators can confirm the building is safe to re-enter.',
   ),
 
   // Earthquake Drill (4 questions)
@@ -71,8 +67,7 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'Stand, Brace, and Exit',
     ],
     correctOptionIndex: 1,
-    explanation:
-        'Drop, Cover, and Hold On protects you from being knocked down and shields your head and neck from falling debris.',
+    explanation: 'Drop, Cover, and Hold On protects you from being knocked down and shields your head and neck from falling debris.',
   ),
   QuizQuestion(
     id: 'quake_q2',
@@ -85,8 +80,7 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'Inside an open doorway next to a glass transom',
     ],
     correctOptionIndex: 0,
-    explanation:
-        'A sturdy desk away from windows and tall furniture shields you from shattering glass and falling objects.',
+    explanation: 'A sturdy desk away from windows and tall furniture shields you from shattering glass and falling objects.',
   ),
   QuizQuestion(
     id: 'quake_q3',
@@ -99,8 +93,7 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'Only if you are on the first floor',
     ],
     correctOptionIndex: 2,
-    explanation:
-        'Most injuries happen when people try to move during shaking or are hit by falling exterior debris near exits.',
+    explanation: 'Most injuries happen when people try to move during shaking or are hit by falling exterior debris near exits.',
   ),
   QuizQuestion(
     id: 'quake_q4',
@@ -113,8 +106,7 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'No further safety precautions are needed',
     ],
     correctOptionIndex: 1,
-    explanation:
-        'Aftershocks can occur minutes or hours later, so remain alert and follow your teacher to an open area.',
+    explanation: 'Aftershocks can occur minutes or hours later, so remain alert and follow your teacher to an open area.',
   ),
 
   // Lockdown (4 questions)
@@ -129,8 +121,7 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'Walk to the outdoor assembly point',
     ],
     correctOptionIndex: 1,
-    explanation:
-        'Securing the door, blocking visibility, and turning off lights help keep occupants safe and out of sight.',
+    explanation: 'Securing the door, blocking visibility, and turning off lights help keep occupants safe and out of sight.',
   ),
   QuizQuestion(
     id: 'lock_q2',
@@ -143,8 +134,7 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'Clustered in the center of the room under the lights',
     ],
     correctOptionIndex: 2,
-    explanation:
-        'Staying out of sight from door glass and windows reduces exposure and keeps the room appearing empty.',
+    explanation: 'Staying out of sight from door glass and windows reduces exposure and keeps the room appearing empty.',
   ),
   QuizQuestion(
     id: 'lock_q3',
@@ -157,13 +147,13 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'Unlock the door and step back',
     ],
     correctOptionIndex: 2,
-    explanation:
-        'During a lockdown, never open the door until officially released by verified law enforcement or administrators.',
+    explanation: 'During a lockdown, never open the door until officially released by verified law enforcement or administrators.',
   ),
   QuizQuestion(
     id: 'lock_q4',
     topicId: 'lockdown',
-    question: 'Why must phones be silenced and voices kept quiet during a lockdown?',
+    question:
+        'Why must phones be silenced and voices kept quiet during a lockdown?',
     options: [
       'To save phone battery for later',
       'To avoid drawing attention and to hear official instructions',
@@ -171,7 +161,6 @@ const List<QuizQuestion> sampleQuizQuestions = [
       'So students can finish classwork quietly',
     ],
     correctOptionIndex: 1,
-    explanation:
-        'Silence prevents alerting a threat to your location and ensures everyone can hear emergency updates.',
+    explanation: 'Silence prevents alerting a threat to your location and ensures everyone can hear emergency updates.',
   ),
 ];

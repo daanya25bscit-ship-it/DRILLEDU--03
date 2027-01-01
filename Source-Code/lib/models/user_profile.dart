@@ -68,13 +68,13 @@ class UserProfile {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'displayName': displayName,
-        'role': role,
-        'completedDrills': completedDrills,
-        'totalScore': totalScore,
-        'streakDays': streakDays,
-        'lastActiveAt': lastActiveAt.toIso8601String(),
-        'topicScores': topicScores,
-      };
+    'id': id,
+    'displayName': displayName,
+    'role': role,
+    'completedDrills': completedDrills,
+    'totalScore': totalScore,
+    'streakDays': streakDays,
+    'lastActiveAt': lastActiveAt.toIso8601String(),
+    'topicScores': topicScores,
+  };
 }

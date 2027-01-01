@@ -7,17 +7,12 @@ import '../widgets/app_button.dart';
 class QuickReferenceScreen extends StatelessWidget {
   final DrillTopic topic;
 
-  const QuickReferenceScreen({
-    super.key,
-    required this.topic,
-  });
+  const QuickReferenceScreen({super.key, required this.topic});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('${topic.title} Quick Ref'),
-      ),
+      appBar: AppBar(title: Text('${topic.title} Quick Ref')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -41,18 +36,18 @@ class QuickReferenceScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ...topic.actions.asMap().entries.map(
-                      (entry) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          '${entry.key + 1}. ${entry.value}',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.textPrimary,
-                            height: 1.35,
-                          ),
-                        ),
+                  (entry) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      '${entry.key + 1}. ${entry.value}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppTheme.textPrimary,
+                        height: 1.35,
                       ),
                     ),
+                  ),
+                ),
               ],
             ),
           ),
