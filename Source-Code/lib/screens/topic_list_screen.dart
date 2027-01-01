@@ -27,20 +27,53 @@ class _TopicListScreenState extends State<TopicListScreen> {
 
   List<String> get _categories {
     final cats = sampleDrillTopics.map((t) => t.category).toSet().toList()..sort();
-    return ['All', ...cats];
+    return ['All', 'Bookmarked', 'Completed', ...cats];
   }
 
   List<DrillTopic> get _filteredTopics {
     final query = _searchController.text.trim().toLowerCase();
     return sampleDrillTopics.where((topic) {
-      final matchesCategory =
-          _selectedCategory == 'All' || topic.category == _selectedCategory;
+      final matchesCategory = switch (_selectedCategory) {
+        'All' => true,
+        'Bookmarked' => widget.appState.isBookmarked(topic.id),
+        'Completed' => widget.appState.isTopicCompleted(topic.id),
+        _ => topic.category == _selectedCategory,
+      };
       final matchesQuery = query.isEmpty ||
           topic.title.toLowerCase().contains(query) ||
           topic.summary.toLowerCase().contains(query) ||
           topic.category.toLowerCase().contains(query);
       return matchesCategory && matchesQuery;
     }).toList();
+  }
+
+  Future<void> _handleRefresh() async {
+    await widget.appState.initialize();
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _selectedCategory = 'All';
+    });
+  }
+
+  Widget _buildSummaryChip(String label, int count, Color color, Color bgColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        '$label: $count',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+    );
   }
 
   IconData _iconForTopic(String iconName) {
@@ -178,6 +211,16 @@ class _TopicListScreenState extends State<TopicListScreen> {
             .where((t) => widget.appState.getStatusForTopic(t.id) == TopicStatus.completed)
             .toList();
 
+        final allCompleted = sampleDrillTopics
+            .where((t) => widget.appState.isTopicCompleted(t.id))
+            .length;
+        final allInProgress = sampleDrillTopics
+            .where((t) => widget.appState.getStatusForTopic(t.id) == TopicStatus.inProgress)
+            .length;
+        final allBookmarked = sampleDrillTopics
+            .where((t) => widget.appState.isBookmarked(t.id))
+            .length;
+
         return Scaffold(
           appBar: AppBar(
             title: const Text('Safety Drills'),
@@ -185,7 +228,34 @@ class _TopicListScreenState extends State<TopicListScreen> {
           body: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _buildSummaryChip(
+                      'Completed',
+                      allCompleted,
+                      AppTheme.statusSafe,
+                      AppTheme.statusSafeBg,
+                    ),
+                    _buildSummaryChip(
+                      'In Progress',
+                      allInProgress,
+                      AppTheme.statusWarning,
+                      AppTheme.statusWarningBg,
+                    ),
+                    _buildSummaryChip(
+                      'Saved',
+                      allBookmarked,
+                      AppTheme.statusInfo,
+                      AppTheme.statusInfoBg,
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: TextField(
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
@@ -233,21 +303,60 @@ class _TopicListScreenState extends State<TopicListScreen> {
               ),
               const SizedBox(height: 8),
               Expanded(
-                child: topics.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'No matching drills found.',
-                          style: TextStyle(color: AppTheme.textSecondary),
-                        ),
-                      )
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                        children: [
-                          ..._buildSection('Continue Learning', inProgress),
-                          ..._buildSection('Not Started', notStarted),
-                          ..._buildSection('Completed', completed),
-                        ],
-                      ),
+                child: RefreshIndicator(
+                  onRefresh: _handleRefresh,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    child: topics.isEmpty
+                        ? ListView(
+                            key: const ValueKey('empty'),
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.all(32),
+                            children: [
+                              const SizedBox(height: 48),
+                              const Icon(
+                                Icons.search_off_outlined,
+                                size: 48,
+                                color: AppTheme.textSecondary,
+                              ),
+                              const SizedBox(height: 12),
+                              const Text(
+                                'No matching drills found.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              const Text(
+                                'Try clearing your search or selecting another filter.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: AppTheme.textSecondary),
+                              ),
+                              const SizedBox(height: 16),
+                              Center(
+                                child: TextButton.icon(
+                                  onPressed: _clearFilters,
+                                  icon: const Icon(Icons.refresh),
+                                  label: const Text('Reset Filters'),
+                                ),
+                              ),
+                            ],
+                          )
+                        : ListView(
+                            key: ValueKey('list_${_selectedCategory}_${_searchController.text}'),
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                            children: [
+                              ..._buildSection('Continue Learning', inProgress),
+                              ..._buildSection('Not Started', notStarted),
+                              ..._buildSection('Completed', completed),
+                            ],
+                          ),
+                  ),
+                ),
               ),
             ],
           ),
