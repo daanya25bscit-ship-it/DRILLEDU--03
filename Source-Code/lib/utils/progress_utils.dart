@@ -1,3 +1,4 @@
+/// Completion state for a safety drill topic.
 enum TopicStatus { notStarted, inProgress, completed }
 
 /// Returns the quiz percentage (0-100). Returns 0 if [total] <= 0.
